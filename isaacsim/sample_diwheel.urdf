@@ -1,0 +1,153 @@
+<?xml version="1.0"?>
+<!--
+  sample_diwheel.urdf  —  a ready-made two-wheel robot for testing the pipeline
+  without Fusion 360. Primitive shapes only (no mesh files), SI units.
+
+  Matches the real Diwheel robot's layout: two 65 mm TT wheels, a rear ball
+  caster, and one servo arm on top (servo 1). Its names are the defaults in
+  isaac_sim_robot_setup.py and isaac_sim_diwheel_control.py, so it works with
+  no edits:
+    joints  left_wheel_joint, right_wheel_joint (continuous), servo1_joint (revolute)
+    links   base_link, left_wheel, right_wheel, caster, servo1_arm
+
+  base_link's frame sits on the ground between the wheels: x forward, y left,
+  z up. The red block on top marks the front.
+
+  Import (Isaac Sim 6.2): Collision From Visuals OFF (this file has its own
+  collision shapes), Base Type = Mobile.
+-->
+<robot name="sample_diwheel">
+
+  <material name="chassis_grey"><color rgba="0.55 0.57 0.60 1"/></material>
+  <material name="tyre_black"><color rgba="0.08 0.08 0.08 1"/></material>
+  <material name="front_red"><color rgba="0.85 0.15 0.10 1"/></material>
+  <material name="arm_blue"><color rgba="0.15 0.40 0.85 1"/></material>
+  <material name="caster_white"><color rgba="0.92 0.92 0.92 1"/></material>
+
+  <!-- Chassis: 150 x 100 x 30 mm, underside 25 mm above the ground -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.015 0 0.040" rpy="0 0 0"/>
+      <mass value="0.45"/>
+      <inertia ixx="0.000409" ixy="0" ixz="0" iyy="0.000878" iyz="0" izz="0.001219"/>
+    </inertial>
+    <visual>
+      <origin xyz="-0.015 0 0.040" rpy="0 0 0"/>
+      <geometry><box size="0.150 0.100 0.030"/></geometry>
+      <material name="chassis_grey"/>
+    </visual>
+    <visual>
+      <origin xyz="0.050 0 0.060" rpy="0 0 0"/>
+      <geometry><box size="0.015 0.060 0.010"/></geometry>
+      <material name="front_red"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.015 0 0.040" rpy="0 0 0"/>
+      <geometry><box size="0.150 0.100 0.030"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Wheels: 65 mm diameter, 26 mm wide, axle 32.5 mm above the ground, 130 mm track -->
+  <link name="left_wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.0000160" ixy="0" ixz="0" iyy="0.0000264" iyz="0" izz="0.0000160"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0325" length="0.026"/></geometry>
+      <material name="tyre_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0325" length="0.026"/></geometry>
+    </collision>
+  </link>
+
+  <link name="right_wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.0000160" ixy="0" ixz="0" iyy="0.0000264" iyz="0" izz="0.0000160"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0325" length="0.026"/></geometry>
+      <material name="tyre_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0325" length="0.026"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Both wheel axes point +y (left), so positive rotation drives forward on both sides -->
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="0 0.065 0.0325" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="1.0" velocity="20.0"/>
+  </joint>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="0 -0.065 0.0325" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="1.0" velocity="20.0"/>
+  </joint>
+
+  <!-- Ball caster: 25 mm sphere at the back, fixed (the setup script makes it slippery) -->
+  <link name="caster">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="0.000000625" ixy="0" ixz="0" iyy="0.000000625" iyz="0" izz="0.000000625"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.0125"/></geometry>
+      <material name="caster_white"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><sphere radius="0.0125"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster"/>
+    <origin xyz="-0.070 0 0.0125" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Servo 1 arm: swings about a vertical axis on top of the chassis.
+       0 rad (pointing forward) = servo position A; +120 deg = position B. -->
+  <link name="servo1_arm">
+    <inertial>
+      <origin xyz="0.030 0 0.004" rpy="0 0 0"/>
+      <mass value="0.01"/>
+      <inertia ixx="0.00000015" ixy="0" ixz="0" iyy="0.00000303" iyz="0" izz="0.00000312"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.030 0 0.004" rpy="0 0 0"/>
+      <geometry><box size="0.060 0.012 0.006"/></geometry>
+      <material name="arm_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0.030 0 0.004" rpy="0 0 0"/>
+      <geometry><box size="0.060 0.012 0.006"/></geometry>
+    </collision>
+  </link>
+
+  <joint name="servo1_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="servo1_arm"/>
+    <origin xyz="-0.030 0 0.055" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.10" upper="2.20" effort="1.0" velocity="6.0"/>
+  </joint>
+
+</robot>
